@@ -5,4 +5,4 @@ from .person import Person
 from .runner import Runner
 from .user import User
 
-__all__ = ["Person", "Runner", "Category", "Errand", "Client", "User"]
+__all__ = ["Category", "Client", "Errand", "Person", "Runner", "User"]

@@ -1,13 +1,13 @@
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 class JsonStorage:
     def __init__(self, file_path: str = "data/errandlink.json"):
         self.file_path = Path(file_path)
 
-    def read(self) -> Dict[str, Any]:
+    def read(self) -> dict[str, Any]:
         if not self.file_path.exists():
             data = self._empty_data()
             self.write(data)
@@ -21,7 +21,7 @@ class JsonStorage:
         return data if isinstance(data, dict) else self._empty_data()
 
     @staticmethod
-    def _empty_data() -> Dict[str, List[Dict[str, Any]]]:
+    def _empty_data() -> dict[str, list[dict[str, Any]]]:
         return {
             "categories": [],
             "clients": [],
@@ -30,28 +30,25 @@ class JsonStorage:
             "errands": [],
         }
 
-    def write(self, data: Dict[str, Any]) -> None:
+    def write(self, data: dict[str, Any]) -> None:
         self.file_path.parent.mkdir(parents=True, exist_ok=True)
         with self.file_path.open("w", encoding="utf-8") as file:
             json.dump(data, file, indent=4)
 
-    load = read
-    save = write
-
-    def get_all(self, collection: str) -> List[Dict[str, Any]]:
+    def get_all(self, collection: str) -> list[dict[str, Any]]:
         data = self.read()
         items = data.get(collection, [])
         return items if isinstance(items, list) else []
 
     def get_by_id(
         self, collection: str, item_id: int
-    ) -> Optional[Dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         for item in self.get_all(collection):
             if item.get("id") == item_id:
                 return item
         return None
 
-    def add(self, collection: str, item: Dict[str, Any]) -> Dict[str, Any]:
+    def add(self, collection: str, item: dict[str, Any]) -> dict[str, Any]:
         data = self.read()
         items = data.setdefault(collection, [])
         if not isinstance(items, list):
@@ -59,8 +56,12 @@ class JsonStorage:
             data[collection] = items
 
         next_id = max(
-            (existing["id"] for existing in items if isinstance(existing, dict)
-             and isinstance(existing.get("id"), int)),
+            (
+                existing["id"]
+                for existing in items
+                if isinstance(existing, dict)
+                and isinstance(existing.get("id"), int)
+            ),
             default=0,
         ) + 1
         item = item.copy()
@@ -69,11 +70,9 @@ class JsonStorage:
         self.write(data)
         return item
 
-    create = add
-
     def update(
-        self, collection: str, item_id: int, changes: Dict[str, Any]
-    ) -> Optional[Dict[str, Any]]:
+        self, collection: str, item_id: int, changes: dict[str, Any]
+    ) -> dict[str, Any] | None:
         data = self.read()
         items = data.get(collection, [])
         if not isinstance(items, list):

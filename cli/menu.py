@@ -43,17 +43,19 @@ def prompt_float(label: str) -> float | None:
 
 
 def print_menu() -> None:
-    print("\nErrandLink")
-    print("1. Add category")
-    print("2. Add client")
-    print("3. Add runner")
-    print("4. Add errand")
-    print("5. View records")
-    print("6. Update errand")
-    print("7. Assign runner")
-    print("8. Remove runner")
-    print("9. Delete errand")
-    print("10. Exit")
+    print(
+        "\nErrandLink\n"
+        "1. Add category\n"
+        "2. Add client\n"
+        "3. Add runner\n"
+        "4. Add errand\n"
+        "5. View records\n"
+        "6. Update errand\n"
+        "7. Assign runner\n"
+        "8. Remove runner\n"
+        "9. Delete errand\n"
+        "10. Exit"
+    )
 
 
 def run_menu() -> None:
@@ -94,10 +96,16 @@ def run_menu() -> None:
                 client_id = prompt_int("Client ID")
                 price = prompt_float("Price")
 
-                if category_id is not None and not storage.get_by_id("categories", category_id):
+                if (
+                    category_id is not None
+                    and not storage.get_by_id("categories", category_id)
+                ):
                     print("Category ID does not exist.")
                     continue
-                if client_id is not None and not storage.get_by_id("clients", client_id):
+                if (
+                    client_id is not None
+                    and not storage.get_by_id("clients", client_id)
+                ):
                     print("Client ID does not exist.")
                     continue
 

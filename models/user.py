@@ -10,9 +10,9 @@ class User(Person):
         email: str,
         phone: str = "",
         password: str = "",
-        item_id: int | None = None,
+        id: int | None = None,
     ):
-        super().__init__(name, email, phone, item_id)
+        super().__init__(name, email, phone, id)
         self.password = password
 
     def to_dict(self) -> dict:
@@ -27,5 +27,5 @@ class User(Person):
             email=data["email"],
             phone=data.get("phone", ""),
             password=data.get("password", ""),
-            item_id=data.get("id"),
+            id=data.get("id"),
         )

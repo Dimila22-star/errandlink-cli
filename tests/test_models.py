@@ -30,8 +30,8 @@ def test_one_to_many_relationship():
 
 
 def test_many_to_many_relationship():
-    errand = Errand("Collect parcel", runner_ids=[1, 2], item_id=10)
-    runner = Runner("Alex", "alex@example.com", item_id=1, errand_ids=[10])
+    errand = Errand("Collect parcel", runner_ids=[1, 2], id=10)
+    runner = Runner("Alex", "alex@example.com", id=1, errand_ids=[10])
 
     assert errand.runner_ids == [1, 2]
     assert runner.errand_ids == [10]
@@ -40,7 +40,7 @@ def test_many_to_many_relationship():
 
 
 def test_errand_validation_and_serialization():
-    errand = Errand("Deliver package", status="pending", price=15.5, item_id=3)
+    errand = Errand("Deliver package", status="pending", price=15.5, id=3)
     restored = Errand.from_dict(errand.to_dict())
 
     assert restored.title == "Deliver package"

@@ -10,10 +10,10 @@ class Runner(Person):
         email: str,
         phone: str = "",
         status: str = "available",
-        item_id: int | None = None,
+        id: int | None = None,
         errand_ids: list[int] | None = None,
     ):
-        super().__init__(name, email, phone, item_id)
+        super().__init__(name, email, phone, id)
         self.status = status
         self.errand_ids = errand_ids or []
 
@@ -40,6 +40,6 @@ class Runner(Person):
             email=data["email"],
             phone=data.get("phone", ""),
             status=data.get("status", "available"),
-            item_id=data.get("id"),
+            id=data.get("id"),
             errand_ids=data.get("errand_ids", []),
         )

@@ -1,5 +1,3 @@
-from typing import Optional
-
 from models.errand import Errand
 from storage.json_storage import JsonStorage
 
@@ -11,7 +9,7 @@ class ErrandService:
     def list_errands(self) -> list[Errand]:
         return [Errand.from_dict(item) for item in self.storage.get_all("errands")]
 
-    def get_errand(self, errand_id: int) -> Optional[Errand]:
+    def get_errand(self, errand_id: int) -> Errand | None:
         item = self.storage.get_by_id("errands", errand_id)
         return Errand.from_dict(item) if item else None
 
@@ -36,12 +34,14 @@ class ErrandService:
         errand = Errand.from_dict(saved)
 
         if category_id is not None:
-            self._append_relationship("categories", category_id, "errand_ids", errand.id)
+            self._append_relationship(
+                "categories", category_id, "errand_ids", errand.id
+            )
         if client_id is not None:
             self._append_relationship("clients", client_id, "errand_ids", errand.id)
         return errand
 
-    def update_errand(self, errand_id: int, **changes) -> Optional[Errand]:
+    def update_errand(self, errand_id: int, **changes) -> Errand | None:
         errand = self.get_errand(errand_id)
         if errand is None:
             return None
@@ -95,7 +95,7 @@ class ErrandService:
             self._remove_relationship("runners", runner_id, "errand_ids", errand_id)
         return self.storage.delete("errands", errand_id)
 
-    def assign_runner(self, errand_id: int, runner_id: int) -> Optional[Errand]:
+    def assign_runner(self, errand_id: int, runner_id: int) -> Errand | None:
         errand = self.get_errand(errand_id)
         if errand is None:
             return None
@@ -111,7 +111,7 @@ class ErrandService:
         self._append_relationship("runners", runner_id, "errand_ids", errand_id)
         return Errand.from_dict(saved) if saved else None
 
-    def remove_runner(self, errand_id: int, runner_id: int) -> Optional[Errand]:
+    def remove_runner(self, errand_id: int, runner_id: int) -> Errand | None:
         errand = self.get_errand(errand_id)
         if errand is None:
             return None

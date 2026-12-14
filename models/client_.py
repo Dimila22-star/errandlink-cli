@@ -10,10 +10,10 @@ class Client(Person):
         email: str,
         phone: str = "",
         address: str = "",
-        item_id: int | None = None,
+        id: int | None = None,
         errand_ids: list[int] | None = None,
     ):
-        super().__init__(name, email, phone, item_id)
+        super().__init__(name, email, phone, id)
         self.address = address.strip()
         self.errand_ids = errand_ids or []
 
@@ -37,6 +37,6 @@ class Client(Person):
             email=data["email"],
             phone=data.get("phone", ""),
             address=data.get("address", ""),
-            item_id=data.get("id"),
+            id=data.get("id"),
             errand_ids=data.get("errand_ids", []),
         )

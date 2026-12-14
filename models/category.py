@@ -3,10 +3,10 @@ class Category:
         self,
         name: str,
         description: str = "",
-        item_id: int | None = None,
+        id: int | None = None,
         errand_ids: list[int] | None = None,
     ):
-        self.id = item_id
+        self.id = id
         self.name = name
         self.description = description
         self.errand_ids = errand_ids or []
@@ -35,6 +35,6 @@ class Category:
         return cls(
             name=data["name"],
             description=data.get("description", ""),
-            item_id=data.get("id"),
+            id=data.get("id"),
             errand_ids=data.get("errand_ids", []),
         )

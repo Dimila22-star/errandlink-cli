@@ -13,10 +13,10 @@ class Errand:
         runner_ids: list[int] | None = None,
         status: str = "pending",
         price: float | None = None,
-        item_id: int | None = None,
+        id: int | None = None,
         created_at: str | None = None,
     ):
-        self.id = item_id
+        self.id = id
         self.title = title
         self.description = description
         self.category_id = category_id
@@ -81,6 +81,6 @@ class Errand:
             runner_ids=data.get("runner_ids", []),
             status=data.get("status", "pending"),
             price=data.get("price"),
-            item_id=data.get("id"),
+            id=data.get("id"),
             created_at=data.get("created_at"),
         )

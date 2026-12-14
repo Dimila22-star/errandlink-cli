@@ -59,7 +59,7 @@ def test_json_round_trip_preserves_relationship_ids():
         category_id=2,
         client_id=3,
         runner_ids=[4, 5],
-        item_id=7,
+        id=7,
     )
 
     saved = storage.add("errands", errand.to_dict())
