@@ -1,5 +1,12 @@
 {
-    "categories": [],
+    "categories": [
+        {
+            "id": 1,
+            "name": "urgent",
+            "description": "anti-acid medication",
+            "errand_ids": []
+        }
+    ],
     "clients": [],
     "runners": [],
     "users": [],
