@@ -11,11 +11,21 @@ class Runner(Person):
         phone: str = "",
         status: str = "available",
         id: int | None = None,
+        errands: list | None = None,
         errand_ids: list[int] | None = None,
     ):
         super().__init__(name, email, phone, id)
         self.status = status
-        self.errand_ids = errand_ids or []
+        self.errands = list(errands or [])
+        self._errand_ids = list(errand_ids or [])
+
+    @property
+    def errand_ids(self) -> list[int]:
+        return [errand.id for errand in self.errands if hasattr(errand, "id")] or self._errand_ids
+
+    @errand_ids.setter
+    def errand_ids(self, value: list[int]) -> None:
+        self._errand_ids = list(value)
 
     @property
     def status(self) -> str:
@@ -41,5 +51,6 @@ class Runner(Person):
             phone=data.get("phone", ""),
             status=data.get("status", "available"),
             id=data.get("id"),
+            errands=data.get("errands", []),
             errand_ids=data.get("errand_ids", []),
         )

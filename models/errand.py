@@ -15,16 +15,57 @@ class Errand:
         price: float | None = None,
         id: int | None = None,
         created_at: str | None = None,
+        category=None,
+        client=None,
+        runners: list | None = None,
     ):
         self.id = id
         self.title = title
         self.description = description
-        self.category_id = category_id
-        self.client_id = client_id
-        self.runner_ids = runner_ids or []
+        self.category = category
+        self.client = client
+        self._category_id = category_id
+        self._client_id = client_id
+        self.runners = list(runners or [])
+        self._runner_ids = list(runner_ids or [])
         self.status = status
         self.price = price
         self.created_at = created_at or datetime.now(timezone.utc).isoformat()
+
+    @property
+    def category_id(self) -> int | None:
+        if self.category is not None:
+            return getattr(self.category, "id", None)
+        return self._category_id
+
+    @category_id.setter
+    def category_id(self, value: int | None) -> None:
+        self._category_id = value
+        if value is None:
+            self.category = None
+
+    @property
+    def client_id(self) -> int | None:
+        if self.client is not None:
+            return getattr(self.client, "id", None)
+        return self._client_id
+
+    @client_id.setter
+    def client_id(self, value: int | None) -> None:
+        self._client_id = value
+        if value is None:
+            self.client = None
+
+    @property
+    def runner_ids(self) -> list[int]:
+        if self.runners:
+            return [runner.id for runner in self.runners if hasattr(runner, "id")]
+        return list(self._runner_ids)
+
+    @runner_ids.setter
+    def runner_ids(self, value: list[int]) -> None:
+        self._runner_ids = list(value)
+        self.runners = []
 
     @property
     def title(self) -> str:
@@ -73,9 +114,32 @@ class Errand:
 
     @classmethod
     def from_dict(cls, data: dict) -> "Errand":
+        category = data.get("category")
+        client = data.get("client")
+        runners = data.get("runners", [])
+
+        if isinstance(category, dict):
+            from .category import Category
+            category = Category.from_dict(category)
+        elif not category:
+            category = None
+        if isinstance(client, dict):
+            from .client_ import Client
+            client = Client.from_dict(client)
+        elif not client:
+            client = None
+        if runners and all(isinstance(runner, dict) for runner in runners):
+            from .runner import Runner
+            runners = [Runner.from_dict(runner) for runner in runners]
+        elif not runners:
+            runners = []
+
         return cls(
             title=data["title"],
             description=data.get("description", ""),
+            category=category,
+            client=client,
+            runners=runners,
             category_id=data.get("category_id"),
             client_id=data.get("client_id"),
             runner_ids=data.get("runner_ids", []),

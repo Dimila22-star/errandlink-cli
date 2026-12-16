@@ -70,3 +70,28 @@ def test_json_round_trip_preserves_relationship_ids():
     assert restored.runner_ids == [4, 5]
 
     temporary_directory.cleanup()
+
+
+def test_service_returns_relationship_instances():
+    temporary_directory, storage = make_storage()
+    app = AppService(storage)
+    service = ErrandService(storage)
+
+    category = app.create_category("Delivery")
+    client = app.create_client("Sam", "sam@example.com")
+    runner = app.create_runner("Alex", "alex@example.com")
+    errand = service.create_errand(
+        "Collect parcel",
+        category=category,
+        client=client,
+    )
+
+    assigned = service.assign_runner(errand, runner)
+
+    assert assigned.category is not None
+    assert assigned.category.id == category.id
+    assert assigned.client is not None
+    assert assigned.client.id == client.id
+    assert assigned.runners == [runner]
+
+    temporary_directory.cleanup()

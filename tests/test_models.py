@@ -49,3 +49,20 @@ def test_errand_validation_and_serialization():
 
     with pytest.raises(ValueError):
         restored.price = -1
+
+
+def test_domain_relationships_use_instances():
+    category = Category("Delivery", id=1)
+    client = Client("Sam", "sam@example.com", id=2)
+    runner = Runner("Alex", "alex@example.com", id=3)
+    errand = Errand(
+        "Collect parcel",
+        id=4,
+        category=category,
+        client=client,
+        runners=[runner],
+    )
+
+    assert errand.category is category
+    assert errand.client is client
+    assert errand.runners == [runner]

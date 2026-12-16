@@ -96,24 +96,29 @@ def run_menu() -> None:
                 client_id = prompt_int("Client ID")
                 price = prompt_float("Price")
 
-                if (
-                    category_id is not None
-                    and not storage.get_by_id("categories", category_id)
-                ):
-                    print("Category ID does not exist.")
-                    continue
-                if (
-                    client_id is not None
-                    and not storage.get_by_id("clients", client_id)
-                ):
-                    print("Client ID does not exist.")
-                    continue
+                category = None
+                if category_id is not None:
+                    category_data = storage.get_by_id("categories", category_id)
+                    if not category_data:
+                        print("Category ID does not exist.")
+                        continue
+                    from models.category import Category
+                    category = Category.from_dict(category_data)
+
+                client = None
+                if client_id is not None:
+                    client_data = storage.get_by_id("clients", client_id)
+                    if not client_data:
+                        print("Client ID does not exist.")
+                        continue
+                    from models.client_ import Client
+                    client = Client.from_dict(client_data)
 
                 item = errands.create_errand(
                     title,
                     description,
-                    category_id,
-                    client_id,
+                    category,
+                    client,
                     price,
                 )
                 print(f"Created errand #{item.id}: {item.title}")
@@ -132,14 +137,15 @@ def run_menu() -> None:
                 for item in errands.list_errands():
                     print(
                         f"{item.id}: {item.title} | {item.status}"
-                        f" | client={item.client_id}"
-                        f" | category={item.category_id}"
-                        f" | runners={item.runner_ids}"
+                        f" | client={item.client.name if item.client else None}"
+                        f" | category={item.category.name if item.category else None}"
+                        f" | runners={[runner.name for runner in item.runners]}"
                     )
 
             elif choice == "6":
                 errand_id = prompt_int("Errand ID", required=True)
-                if errands.get_errand(errand_id) is None:
+                errand = errands.get_errand(errand_id)
+                if errand is None:
                     print("Errand does not exist.")
                     continue
                 title = prompt_text("New title", required=False)
@@ -158,30 +164,43 @@ def run_menu() -> None:
                     changes["status"] = status
                 if price is not None:
                     changes["price"] = price
-                item = errands.update_errand(errand_id, **changes)
+                item = errands.update_errand(errand, **changes)
                 print(f"Updated errand #{item.id}")
 
             elif choice == "7":
                 errand_id = prompt_int("Errand ID", required=True)
                 runner_id = prompt_int("Runner ID", required=True)
-                item = errands.assign_runner(errand_id, runner_id)
-                if item is None:
+                errand = errands.get_errand(errand_id)
+                runner_data = storage.get_by_id("runners", runner_id)
+                if errand is None:
                     print("Errand does not exist.")
+                elif runner_data is None:
+                    print("Runner does not exist.")
                 else:
-                    print(f"Assigned runner #{runner_id} to errand #{errand_id}")
+                    from models.runner import Runner
+                    runner = Runner.from_dict(runner_data)
+                    item = errands.assign_runner(errand, runner)
+                    print(f"Assigned runner #{runner.id} to errand #{errand.id}")
 
             elif choice == "8":
                 errand_id = prompt_int("Errand ID", required=True)
                 runner_id = prompt_int("Runner ID", required=True)
-                item = errands.remove_runner(errand_id, runner_id)
-                if item is None:
+                errand = errands.get_errand(errand_id)
+                runner_data = storage.get_by_id("runners", runner_id)
+                if errand is None:
                     print("Errand does not exist.")
+                elif runner_data is None:
+                    print("Runner does not exist.")
                 else:
-                    print(f"Removed runner #{runner_id} from errand #{errand_id}")
+                    from models.runner import Runner
+                    runner = Runner.from_dict(runner_data)
+                    item = errands.remove_runner(errand, runner)
+                    print(f"Removed runner #{runner.id} from errand #{errand.id}")
 
             elif choice == "9":
                 errand_id = prompt_int("Errand ID", required=True)
-                if errands.delete_errand(errand_id):
+                errand = errands.get_errand(errand_id)
+                if errand is not None and errands.delete_errand(errand):
                     print("Errand deleted.")
                 else:
                     print("Errand does not exist.")

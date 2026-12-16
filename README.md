@@ -13,8 +13,8 @@ ErrandLink is a small Python application for coordinating errands between client
 
 ## Object-Oriented Relationships
 
-- **One-to-many:** one category or client can be associated with multiple errands. The IDs are stored in `category.errand_ids` and `client.errand_ids`.
-- **Many-to-many:** one errand can have multiple runners, and one runner can handle multiple errands. Both `Errand.runner_ids` and `Runner.errand_ids` preserve this relationship.
+- **One-to-many:** one category or client can be associated with multiple errand instances through `category.errands` and `client.errands`.
+- **Many-to-many:** errands expose assigned runner instances through `Errand.runners`, and runners expose their errands through `Runner.errands`.
 - **Inheritance:** `Person` is the parent class for `Client`, `Runner`, and `User`.
 - **Encapsulation:** `Person` and the domain models use private attributes with properties and setters to validate names, emails, statuses, and prices.
 
